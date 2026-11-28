@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "SpecFrame — YouTubeサムネイル実機A/Bプレビュー"
+  },
+  "extDesc": {
+    "message": "公開前のYouTubeサムネイルA/B案を実際のYouTubeホーム・検索・関連動画にローカル反映して比較。サーバー送信ゼロ・完全無料。"
+  },
+  "actionTitle": {
+    "message": "YouTubeサムネイルを実画面でA/B比較"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "SpecFrame — YouTube Thumbnail Live A/B Preview"
+  },
+  "extDesc": {
+    "message": "Preview unreleased YouTube thumbnails A vs B live inside your real YouTube Home, Search & Sidebar feed. 100% local, zero uploads."
+  },
+  "actionTitle": {
+    "message": "Preview YouTube Thumbnail A/B Live"
+  }
+}

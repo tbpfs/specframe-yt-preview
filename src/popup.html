@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpecFrame YouTube Thumbnail Live A/B</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div>
+        <h1 class="brand-title">SpecFrame YT Live A/B</h1>
+        <p class="brand-sub" data-i18n="localBadge">100% LOCAL · 0 BYTES UPLOADED</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <button type="button" id="btn-popout" class="mini-btn" data-i18n="popoutBtn" title="Open file picker window (macOS/Linux safe)">Pop-out</button>
+      <select id="ui-lang" class="lang-select" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="zh-tw">繁中</option>
+        <option value="ja">日本語</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="panel">
+    <div id="picker-mode-banner" class="picker-banner" hidden>
+      <p data-i18n="pickerModeMsg">Pop-out Picker Window — pick Thumbnail A/B here safely on macOS/Linux, then switch back to YouTube and click Apply.</p>
+    </div>
+
+    <div id="not-yt-banner" class="notice-banner" hidden>
+      <p data-i18n="notYtMsg">Open YouTube Home, Search, or any Video page to inject your live preview.</p>
+      <a class="btn btn-primary btn-block" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" data-i18n="openYtBtn">Open youtube.com</a>
+    </div>
+
+    <section class="card-block">
+      <div class="thumb-grid">
+        <div class="thumb-slot">
+          <div class="slot-head">
+            <span class="pill pill-a">A</span>
+            <button type="button" id="btn-pick-a" class="mini-btn" data-i18n="uploadBtn">Upload</button>
+          </div>
+          <label id="drop-a" class="thumb-preview" for="file-a" data-drop-slot="A">
+            <img id="preview-a" alt="Thumbnail A preview" hidden>
+            <span id="placeholder-a" class="placeholder-txt" data-i18n="dropA">Drop / Paste / Click A</span>
+          </label>
+          <input id="file-a" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+
+        <div class="thumb-slot">
+          <div class="slot-head">
+            <span class="pill pill-b">B</span>
+            <button type="button" id="btn-pick-b" class="mini-btn" data-i18n="uploadBtn">Upload</button>
+          </div>
+          <label id="drop-b" class="thumb-preview" for="file-b" data-drop-slot="B">
+            <img id="preview-b" alt="Thumbnail B preview" hidden>
+            <span id="placeholder-b" class="placeholder-txt" data-i18n="dropB">Drop / Paste / Click B</span>
+          </label>
+          <input id="file-b" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        </div>
+      </div>
+
+      <p class="hint-line" data-i18n="pasteHint">Tip: Drag images here or press Ctrl/Cmd+V to paste without closing the popup.</p>
+
+      <div class="variant-row">
+        <button type="button" class="seg-btn" data-variant="A" aria-pressed="true" data-i18n="showA">Show Variant A</button>
+        <button type="button" class="seg-btn" data-variant="B" aria-pressed="false" data-i18n="showB">Show Variant B</button>
+      </div>
+    </section>
+
+    <section class="card-block">
+      <div class="field">
+        <div class="field-head">
+          <label for="input-title" data-i18n="titleLabel">Video Title</label>
+          <span id="title-meter" class="meter">0 / 60</span>
+        </div>
+        <input id="input-title" type="text" maxlength="140" value="I Tested 18 Local Creator Tools (Zero Cloud Uploads!)">
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="field-head" for="input-channel" data-i18n="channelLabel">Channel</label>
+          <input id="input-channel" type="text" maxlength="60" value="Purple Maple Lab">
+        </div>
+        <div class="field">
+          <label class="field-head" for="input-duration" data-i18n="durationLabel">Duration</label>
+          <input id="input-duration" type="text" maxlength="10" value="12:34">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label class="field-head" for="input-meta" data-i18n="metaLabel">Views &amp; Time</label>
+          <input id="input-meta" type="text" maxlength="60" value="148K views · 2 days ago">
+        </div>
+        <div class="field">
+          <label class="field-head" for="input-slot" data-i18n="slotLabel">Feed Slot #</label>
+          <div class="slot-input-row">
+            <input id="input-slot" type="number" min="1" max="24" value="1">
+            <button type="button" id="btn-shuffle" class="mini-btn" title="Shuffle slot" data-i18n="shuffleBtn">Shuffle</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="toggle-row" for="chk-danger">
+        <input id="chk-danger" type="checkbox" checked>
+        <span data-i18n="dangerLabel">Show bottom-right 16%×14% timestamp danger box</span>
+      </label>
+    </section>
+
+    <div class="action-row">
+      <button type="button" id="btn-apply" class="btn btn-primary" data-i18n="applyBtn">Apply Live on YouTube</button>
+      <button type="button" id="btn-restore" class="btn btn-ghost" data-i18n="restoreBtn">Restore Feed</button>
+    </div>
+
+    <div id="status-bar" class="status-bar" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="companion-footer">
+    <a href="https://frame.ai-purplemaple.com/tools/youtube-thumbnail-tester/?utm_source=cws_ext&utm_medium=popup" target="_blank" rel="noopener noreferrer" data-i18n="linkWeb">Export A/B Share Card &amp; Full Thumbnail Workbench →</a>
+  </footer>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "SpecFrame — YouTube 縮圖實境 A/B 預覽器"
+  },
+  "extDesc": {
+    "message": "免上傳、免登入！直接在真實 YouTube 首頁、搜尋結果與側欄即時替換未公開縮圖 A/B 比較，並顯示右下時間標籤警戒框。"
+  },
+  "actionTitle": {
+    "message": "在 YouTube 真實首頁預覽縮圖 A/B"
+  }
+}
