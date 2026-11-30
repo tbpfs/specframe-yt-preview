@@ -37,10 +37,12 @@
 
   function findThumbnailImg(card) {
     return (
+      card.querySelector("a.ytLockupViewModelContentImage img.ytCoreImageHost") ||
       card.querySelector("a.yt-lockup-view-model__content-image img.yt-core-image") ||
       card.querySelector("ytd-thumbnail img.yt-core-image") ||
       card.querySelector("yt-thumbnail-view-model img") ||
       card.querySelector("a#thumbnail img") ||
+      card.querySelector("img.ytCoreImageHost") ||
       card.querySelector("img.yt-core-image")
     );
   }
@@ -64,6 +66,7 @@
   function findThumbContainer(card, img) {
     return (
       img?.closest("yt-thumbnail-view-model") ||
+      img?.closest("a.ytLockupViewModelContentImage") ||
       img?.closest("a.yt-lockup-view-model__content-image") ||
       img?.closest("ytd-thumbnail") ||
       img?.closest("a#thumbnail") ||
@@ -78,6 +81,8 @@
       card.querySelector("a#video-title yt-formatted-string") ||
       card.querySelector("a#video-title") ||
       card.querySelector("span#video-title") ||
+      card.querySelector("a.ytLockupMetadataViewModelTitle span") ||
+      card.querySelector("a.ytLockupMetadataViewModelTitle") ||
       card.querySelector(".yt-lockup-metadata-view-model-wiz__title span") ||
       card.querySelector(".yt-lockup-metadata-view-model__title span") ||
       card.querySelector("h3 a span") ||
@@ -85,27 +90,63 @@
     );
   }
 
+  const METADATA_ROW_SELECTOR = [
+    ".ytContentMetadataViewModelMetadataRow",
+    ".yt-content-metadata-view-model-wiz__metadata-row",
+    ".yt-content-metadata-view-model__metadata-row",
+  ].join(", ");
+
   function findChannelEl(card) {
-    return (
-      card.querySelector("ytd-channel-name yt-formatted-string#text a") ||
-      card.querySelector("ytd-channel-name yt-formatted-string#text") ||
-      card.querySelector(".yt-content-metadata-view-model-wiz__metadata-row span") ||
-      card.querySelector(".yt-content-metadata-view-model__metadata-row span")
+    const legacyCandidates = card.querySelectorAll(
+      "ytd-channel-name.long-byline yt-formatted-string#text a, ytd-channel-name.long-byline yt-formatted-string#text, ytd-channel-name yt-formatted-string#text a, ytd-channel-name yt-formatted-string#text"
     );
+    for (const el of legacyCandidates) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return el;
+    }
+    if (legacyCandidates.length > 0) return legacyCandidates[0];
+
+    const rows = card.querySelectorAll(METADATA_ROW_SELECTOR);
+    if (rows.length >= 2) {
+      return rows[0].querySelector(".ytContentMetadataViewModelMetadataText, span") || rows[0];
+    }
+    if (rows.length === 1) {
+      const row = rows[0];
+      // On channel /videos grid, the single row starts with a play/views icon and shows views + time (no channel name).
+      if (row.querySelector(".ytContentMetadataViewModelLeadingIcon")) {
+        return null;
+      }
+      return row.querySelector(".ytContentMetadataViewModelMetadataText, span");
+    }
+    return null;
   }
 
   function findMetaEl(card) {
-    const metadataRows = card.querySelectorAll(
-      ".yt-content-metadata-view-model-wiz__metadata-row, .yt-content-metadata-view-model__metadata-row"
-    );
-    if (metadataRows.length >= 2) {
-      return metadataRows[1];
+    const rows = card.querySelectorAll(METADATA_ROW_SELECTOR);
+    if (rows.length >= 2) {
+      return rows[1];
+    }
+    if (rows.length === 1) {
+      const row = rows[0];
+      if (row.querySelector(".ytContentMetadataViewModelLeadingIcon")) {
+        return row;
+      }
+      // Single-row search lockup: channel · views · date — replace trailing text spans if present
+      const parts = row.querySelectorAll(".ytContentMetadataViewModelMetadataText");
+      if (parts.length >= 2) {
+        return parts[parts.length - 1];
+      }
     }
     return card.querySelector("#metadata-line");
   }
 
   function findDurationEl(card) {
     return (
+      card.querySelector(".ytThumbnailBottomOverlayViewModelBadge .ytBadgeShapeText") ||
+      card.querySelector("badge-shape.ytBadgeShapeThumbnailDefault .ytBadgeShapeText") ||
+      card.querySelector("badge-shape.ytBadgeShapeThumbnailLive .ytBadgeShapeText") ||
+      card.querySelector("yt-thumbnail-badge-view-model .ytBadgeShapeText") ||
+      card.querySelector("ytd-thumbnail-overlay-time-status-renderer .ytBadgeShapeText") ||
       card.querySelector("ytd-thumbnail-overlay-time-status-renderer #text") ||
       card.querySelector("badge-shape .badge-shape-wiz__text") ||
       card.querySelector(".yt-badge-shape__text") ||

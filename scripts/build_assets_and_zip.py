@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Zero-dependency asset generator & strict-allowlist Chrome Web Store ZIP packager.
+"""Zero-dependency icon generator & strict-allowlist Chrome Web Store ZIP packager.
 
 Generates:
 - icons/icon{16,32,48,128}.png (128x128 strictly enforces official 16px transparent border!)
-- store-assets/promo-small-440x280.png
-- store-assets/promo-marquee-1400x560.png
-- store-assets/screenshot-1280x800.png
+- store-assets/store-icon-128x128.png
 - dist/specframe-yt-preview-v<version>.zip (strict allowlist for Chrome Web Store upload)
+
+Preserves authentic live-captured 24-bit RGB PNG screenshots and promo tiles in store-assets/
+so CI and rebuilds NEVER overwrite real Chrome Web Store listing assets with placeholders.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import struct
 import zipfile
@@ -276,6 +278,14 @@ def build_zip(version: str) -> Path:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Build SpecFrame extension icons and CWS upload ZIP.")
+    parser.add_argument(
+        "--overwrite-promos",
+        action="store_true",
+        help="Explicitly regenerate fallback promo plates (NEVER use for real CWS submission).",
+    )
+    args = parser.parse_args()
+
     ICONS_DIR.mkdir(parents=True, exist_ok=True)
     STORE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -284,16 +294,17 @@ def main() -> int:
     for sz, margin in icon_specs:
         (ICONS_DIR / f"icon{sz}.png").write_bytes(render_icon(sz, margin))
 
-    # 2. Generate Chrome Web Store promo tiles & storefront screenshot
-    (STORE_DIR / "promo-small-440x280.png").write_bytes(render_promo_plate(440, 280))
-    (STORE_DIR / "promo-marquee-1400x560.png").write_bytes(render_promo_plate(1400, 560))
-    (STORE_DIR / "screenshot-1280x800.png").write_bytes(render_promo_plate(1280, 800))
-    # Also copy icon128 into store-assets so `specframe-check chrome-store ./store-assets` validates the whole pack!
+    # 2. Keep authentic Chrome Web Store screenshots & promo tiles intact!
+    if args.overwrite_promos:
+        (STORE_DIR / "promo-small-440x280.png").write_bytes(render_promo_plate(440, 280))
+        (STORE_DIR / "promo-marquee-1400x560.png").write_bytes(render_promo_plate(1400, 560))
+
+    # Copy icon128 into store-assets for CWS listing & validator parity
     (STORE_DIR / "store-icon-128x128.png").write_bytes((ICONS_DIR / "icon128.png").read_bytes())
 
     manifest = json.loads((ROOT_DIR / "manifest.json").read_text(encoding="utf-8"))
     zip_path = build_zip(manifest["version"])
-    print(f"[BUILT] Icons (16/32/48/128), Store Assets (440x280, 1400x560, 1280x800, 128x128) & ZIP: {zip_path} ({zip_path.stat().st_size} bytes)")
+    print(f"[BUILT] Icons (16/32/48/128), Store Icon (128x128) & ZIP: {zip_path} ({zip_path.stat().st_size} bytes)")
     return 0
 
 
